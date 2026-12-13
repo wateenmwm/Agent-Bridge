@@ -1,0 +1,6 @@
+dist/
+src/Version.g.cs
+.claude/
+*.zip
+org.cfg
+*.dat

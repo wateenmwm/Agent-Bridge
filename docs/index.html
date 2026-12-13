@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-bridge · Installation guide</title>
+<link rel="icon" href="img/icon-controller.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1E1E2F; --card: #27293D; --card2: #2C2F47; --line: #343852;
+    --text: #E9EAF2; --muted: #9A9CB5; --accent: #1D8CF8; --accent2: #3358F4;
+    --ok: #00F2C3; --danger: #FD5D93; --warn: #FF9F43; --pink: #E14ECA;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 "IBM Plex Sans", "Segoe UI", sans-serif; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  code, pre { font-family: "IBM Plex Mono", Consolas, monospace; font-size: 13px; }
+  code { background: var(--card2); padding: 1px 6px; border-radius: 3px; color: #CFE3FF; }
+  pre { background: #17182A; border: 1px solid var(--line); border-radius: 4px; padding: 14px 16px; overflow-x: auto; color: #CFE3FF; margin: 12px 0 4px; }
+  pre code { background: none; padding: 0; }
+
+  .layout { display: grid; grid-template-columns: 272px 1fr; min-height: 100vh; }
+  aside { position: sticky; top: 0; height: 100vh; padding: 18px; }
+  .side { height: 100%; border-radius: 4px; padding: 22px 16px; display: flex; flex-direction: column;
+          background: linear-gradient(180deg, var(--accent) 0%, var(--accent2) 100%); box-shadow: 0 12px 32px rgba(29,140,248,.18); }
+  .brand { display: flex; align-items: center; gap: 12px; padding: 0 6px 18px; border-bottom: 1px solid rgba(255,255,255,.28); }
+  .brand img { width: 40px; height: 40px; }
+  .brand b { font-size: 13px; letter-spacing: .06em; color: #fff; }
+  .brand span { display: block; font-size: 11px; color: rgba(255,255,255,.75); letter-spacing: 0; font-weight: 400; }
+  nav { margin-top: 14px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; }
+  nav a { color: rgba(255,255,255,.88); font-size: 12px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+          padding: 9px 12px; border-radius: 4px; display: flex; gap: 10px; align-items: center; }
+  nav a:hover { background: rgba(255,255,255,.14); text-decoration: none; }
+  nav a i { font-style: normal; font-size: 11px; opacity: .7; width: 18px; }
+  .side .foot { margin-top: auto; padding: 16px 6px 0; border-top: 1px solid rgba(255,255,255,.28); font-size: 12px; color: rgba(255,255,255,.8); }
+  .side .foot b { display: block; font-size: 18px; color: #fff; letter-spacing: .04em; }
+
+  main { padding: 18px 34px 60px 16px; max-width: 1060px; min-width: 0; }
+  main * { min-width: 0; overflow-wrap: anywhere; }
+  pre, pre * { overflow-wrap: normal; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 22px; }
+  .top h1 { margin: 0; font-size: 15px; letter-spacing: .08em; text-transform: uppercase; }
+  .pill { border: 1px solid var(--accent); color: var(--accent); border-radius: 3px; padding: 6px 14px; font-size: 12px; font-weight: 600; }
+  .pill.solid { background: linear-gradient(90deg, var(--accent), var(--accent2)); color: #fff; border-color: transparent; }
+
+  .hero { background: var(--card); border-radius: 4px; padding: 30px 32px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+  .hero h2 { font-size: 30px; line-height: 1.2; margin: 0 0 10px; font-weight: 600; }
+  .hero p { color: var(--muted); margin: 0 0 18px; max-width: 620px; }
+  .hero .icons { display: flex; gap: 14px; }
+  .hero .icons figure { margin: 0; text-align: center; font-size: 11px; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+  .hero .icons img { width: 96px; height: 96px; display: block; margin-bottom: 6px; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 18px 0 0; }
+  .stat { background: var(--card); border-radius: 4px; padding: 18px 20px; }
+  .stat small { color: var(--muted); font-size: 12px; }
+  .stat b { display: block; font-size: 20px; font-weight: 500; margin: 4px 0 2px; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .stat .bar { height: 3px; border-radius: 2px; margin-top: 12px; width: 46%; }
+
+  section { margin-top: 34px; scroll-margin-top: 16px; }
+  .cap { color: var(--muted); font-size: 12px; margin: 0; }
+  h3 { font-size: 22px; font-weight: 500; margin: 2px 0 14px; }
+  h4 { font-size: 15px; font-weight: 600; margin: 20px 0 6px; }
+  .card { background: var(--card); border-radius: 4px; padding: 22px 24px; margin-top: 14px; }
+  .card p, .card li { color: #C9CBE0; }
+  .card ul, .card ol { padding-left: 20px; margin: 8px 0; }
+  .card li { margin: 5px 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 16px; }
+  .num { width: 38px; height: 38px; border-radius: 4px; display: grid; place-items: center; font-weight: 600;
+         background: rgba(29,140,248,.18); color: var(--accent); }
+
+  .shot { margin: 16px 0 4px; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); background: #17182A; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .shot .bar { height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 12px; background: var(--bg); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted); }
+  .shot .bar img { width: 15px; height: 15px; }
+  .shot > img { display: block; width: 100%; height: auto; }
+  .shots { display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-start; }
+  .shots .shot { flex: 0 1 auto; }
+  .shots .shot > img { width: auto; max-width: 100%; }
+  figcaption { color: var(--muted); font-size: 12px; margin: 6px 2px 0; }
+
+  .note { border-left: 3px solid var(--accent); background: rgba(29,140,248,.08); padding: 12px 16px; border-radius: 0 4px 4px 0; margin: 14px 0; color: #C9CBE0; }
+  .note.warn { border-color: var(--warn); background: rgba(255,159,67,.08); }
+  .note.danger { border-color: var(--danger); background: rgba(253,93,147,.08); }
+  .note b { color: var(--text); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  td { padding: 10px; border-bottom: 1px solid var(--line); color: #C9CBE0; vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  .ok { color: var(--ok); } .dim { color: var(--muted); }
+
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; }
+  footer b { color: var(--text); letter-spacing: .08em; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; padding: 12px; }
+    nav { display: none; }
+    main { padding: 0 14px 40px; }
+    .hero, .grid2, .stats { grid-template-columns: 1fr; }
+    .hero .icons { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="side">
+      <div class="brand"><img src="img/icon-controller.png" alt=""><div><b>AGENT-BRIDGE</b><span>Installation guide</span></div></div>
+      <nav>
+        <a href="#overview"><i>01</i>Overview</a>
+        <a href="#requirements"><i>02</i>Requirements</a>
+        <a href="#tailscale"><i>03</i>Tailscale setup</a>
+        <a href="#build"><i>04</i>Build</a>
+        <a href="#controller"><i>05</i>Controller setup</a>
+        <a href="#package"><i>06</i>Install package</a>
+        <a href="#host"><i>07</i>Install on a PC</a>
+        <a href="#connect"><i>08</i>Connecting</a>
+        <a href="#phone"><i>09</i>Phone access</a>
+        <a href="#updates"><i>10</i>Updates</a>
+        <a href="#employee"><i>11</i>Employee window</a>
+        <a href="#security"><i>12</i>Security model</a>
+        <a href="#troubleshooting"><i>13</i>Troubleshooting</a>
+      </nav>
+      <div class="foot">Made by<b>MWM</b></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <h1>Installation guide</h1>
+      <a class="pill" href="https://github.com/wateenmwm/Agent-Bridge">View on GitHub</a>
+    </div>
+
+    <div class="hero" id="overview">
+      <div>
+        <h2>Remote support for your company PCs, on a private network</h2>
+        <p>Agent-bridge is a pair of Windows apps that let an IT administrator reach company computers from anywhere, with the employee's consent, without a relay server, port forwarding or router changes. It builds on <a href="https://tailscale.com">Tailscale</a> for the private network and <a href="https://rustdesk.com">RustDesk</a> for the remote desktop.</p>
+        <div class="actions">
+          <a class="pill solid" href="#tailscale">Start the setup</a>
+          <a class="pill" href="#security">How it is secured</a>
+        </div>
+      </div>
+      <div class="icons">
+        <figure><img src="img/icon-controller.png" alt="Controller icon">Controller</figure>
+        <figure><img src="img/icon-host.png" alt="Host icon">Host</figure>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><small>Controller</small><b>AgentBridge.exe</b><span>The administrator's computer only</span><div class="bar" style="background:var(--accent)"></div></div>
+      <div class="stat"><small>Host</small><b>AgentBridgeHost.exe</b><span>Every company PC you support</span><div class="bar" style="background:var(--ok)"></div></div>
+      <div class="stat"><small>Infrastructure</small><b>None to run</b><span>No server, no open ports, no router setup</span><div class="bar" style="background:var(--pink)"></div></div>
+    </div>
+
+    <section>
+      <div class="card">
+        <h4 style="margin-top:0">How it works</h4>
+        <ol>
+          <li>Every PC joins your private Tailscale network with a tag, <code>tag:agent-host</code>. Tagged PCs can be reached only from your own devices, and only on the RustDesk port.</li>
+          <li>RustDesk runs on each PC as a Windows service and accepts direct connections from the administrator's devices only. Its public relay servers are not used.</li>
+          <li>The host app enforces the access method the employee agreed to, shows when IT is connected, and lets the employee end the session at any time.</li>
+          <li>The controller lists the PCs, connects with one click, generates verification codes, builds install packages and publishes signed updates.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="requirements">
+      <p class="cap">Before you start</p>
+      <h3>Requirements</h3>
+      <div class="card">
+        <table>
+          <tr><th>Item</th><th>Details</th></tr>
+          <tr><td>Administrator computer</td><td>Windows 10 or 11 with .NET Framework 4.8 (included in Windows)</td></tr>
+          <tr><td>Company PCs</td><td>Windows 10 or 11. Windows 7 SP1 is supported through a dedicated package</td></tr>
+          <tr><td>Tailscale account</td><td>The free plan covers up to 100 devices. You are its administrator</td></tr>
+          <tr><td>Build tools</td><td>None to install: the build uses the C# compiler that ships with Windows</td></tr>
+          <tr><td>Phone (optional)</td><td>Tailscale and RustDesk from the App Store or Google Play</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="tailscale">
+      <p class="cap">Step 1</p>
+      <h3>Prepare your Tailscale network</h3>
+      <div class="card">
+        <div class="step"><div class="num">1</div><div>
+          <h4 style="margin-top:6px">Create the account and sign in on the administrator computer</h4>
+          <p>Install Tailscale on the administrator computer and sign in. This computer becomes the controller; note its Tailscale address (it starts with <code>100.</code>).</p>
+        </div></div>
+        <div class="step"><div class="num">2</div><div>
+          <h4 style="margin-top:6px">Replace the access rules</h4>
+          <p>Open <b>Admin console → Access controls → JSON editor</b>, replace its content with the policy below and save. It lets your devices reach tagged PCs on the RustDesk port only, lets tagged PCs reach your devices on the update port only, and blocks everything else between them.</p>
+<pre><code>{
+  "tagOwners": {
+    "tag:agent-host": ["autogroup:admin"],
+  },
+  "grants": [
+    {
+      "src": ["autogroup:member"],
+      "dst": ["tag:agent-host"],
+      "ip":  ["tcp:21118", "icmp:*"],
+    },
+    {
+      "src": ["tag:agent-host"],
+      "dst": ["autogroup:member"],
+      "ip":  ["tcp:47110"],
+    },
+  ],
+  "ssh": [],
+}</code></pre>
+          <figcaption>The same file is in the repository at <code>docs/tailscale-acl.hujson</code></figcaption>
+        </div></div>
+        <div class="step"><div class="num">3</div><div>
+          <h4 style="margin-top:6px">Generate an auth key</h4>
+          <p>Go to <b>Settings → Keys → Generate auth key</b> and enable <b>Reusable</b>, <b>Pre-approved</b> and the tag <code>tag:agent-host</code>. Copy the key, the controller asks for it on first run. Keys expire after 90 days at most. Installed PCs keep working after the key expires, you only need a new key for new installations.</p>
+          <div class="note"><b>No sign-in on the PCs.</b> PCs join the network with this key during installation, employees never see a Tailscale sign-in page.</div>
+        </div></div>
+      </div>
+    </section>
+
+    <section id="build">
+      <p class="cap">Step 2</p>
+      <h3>Build the apps</h3>
+      <div class="card">
+        <p>Clone the repository on the administrator computer, then run from its folder:</p>
+<pre><code>powershell -ExecutionPolicy Bypass -File tools\make-icons.ps1      # once, draws the app icons
+powershell -ExecutionPolicy Bypass -File tools\fetch-installers.ps1  # downloads and verifies Tailscale and RustDesk
+powershell -ExecutionPolicy Bypass -File build.ps1                   # builds both apps into dist\</code></pre>
+        <p><code>fetch-installers.ps1</code> downloads the official Tailscale and RustDesk installers into <code>dist\installers</code> and checks each one against a pinned SHA-256 hash, so packages install without any download on the PC. Keep the <code>installers</code> folder next to <code>AgentBridge.exe</code>.</p>
+        <p>Each build is versioned from its date and time, for example <code>2026.12.13.1645</code>. Installed PCs update to a newer build automatically, see <a href="#updates">Updates</a>.</p>
+      </div>
+    </section>
+
+    <section id="controller">
+      <p class="cap">Step 3</p>
+      <h3>Set up the controller</h3>
+      <div class="card">
+        <div class="grid2">
+          <div>
+            <p>Run <code>dist\AgentBridge.exe</code>. On first run it asks for:</p>
+            <ul>
+              <li><b>Company name</b>, shown to employees in the consent text</li>
+              <li><b>Administrator name</b> shown to employees</li>
+              <li>The <b>Tailscale auth key</b> from step 1</li>
+              <li>The <b>default access method</b> preselected on the install screen</li>
+            </ul>
+            <p>Your company information stays on this computer, encrypted for your Windows account. It is never part of the source code.</p>
+          </div>
+          <div class="shot"><div class="bar"><img src="img/icon-controller.png" alt="">Agent-bridge · Initial setup</div><img src="img/controller-setup.png" alt="Initial setup window"></div>
+        </div>
+        <h4>Allow updates through the firewall</h4>
+        <p>Open <b>Install &amp; key</b> and press <b>Allow through the firewall</b> once. It opens TCP port 47110 to Tailscale addresses only (<code>100.64.0.0/10</code>), so PCs can fetch signed updates from the controller.</p>
+        <div class="shot"><div class="bar"><img src="img/icon-controller.png" alt="">Agent-bridge</div><img src="img/controller-install.png" alt="Install and key page"></div>
+      </div>
+    </section>
+
+    <section id="package">
+      <p class="cap">Step 4</p>
+      <h3>Create the install package</h3>
+      <div class="card">
+        <p>In <b>Install &amp; key</b>, press <b>Create install package</b>. A zip file appears on the desktop with the host app, your organization settings and the verified installers.</p>
+        <table>
+          <tr><th>Package</th><th>Use it for</th><th>Contents</th></tr>
+          <tr><td>Create install package</td><td>Windows 10 and 11</td><td>Current Tailscale and RustDesk, both kept up to date automatically</td></tr>
+          <tr><td>Windows 7 package</td><td>Windows 7 SP1</td><td>The last Tailscale release that supports Windows 7, the required Microsoft update KB2921916 and the 32-bit RustDesk build</td></tr>
+        </table>
+        <div class="note danger"><b>Share packages privately.</b> A package contains your network key and the organization secret. Send it to one person at a time, never in a group chat or a public folder.</div>
+      </div>
+    </section>
+
+    <section id="host">
+      <p class="cap">Step 5</p>
+      <h3>Install on a company PC</h3>
+      <div class="card">
+        <div class="grid2">
+          <div>
+            <ol>
+              <li>Extract the zip into any folder on the PC.</li>
+              <li>Run <code>AgentBridgeHost.exe</code> and accept the administrator prompt.</li>
+              <li>Choose the access method with the employee, they confirm the consent statement.</li>
+              <li>Press <b>Install</b> and keep the window open until it reports <b>Installation complete</b>. A progress bar shows each of the seven steps.</li>
+            </ol>
+            <table>
+              <tr><th>Access method</th><th>Behaviour</th></tr>
+              <tr><td>Approval with a verification code</td><td>Recommended. The employee types a one-time code from IT for each session</td></tr>
+              <tr><td>Unattended access</td><td>IT connects at any time. For shared or unattended PCs. The PC does not go to sleep while this method is active</td></tr>
+            </table>
+            <div class="note warn"><b>Windows 7:</b> if the installer reports that a restart is needed, restart the PC and run <code>AgentBridgeHost.exe</code> again.</div>
+          </div>
+          <div class="shot"><div class="bar"><img src="img/icon-host.png" alt="">Agent-bridge · Setup</div><img src="img/host-install.png" alt="Host setup window"></div>
+        </div>
+        <p>When the installation ends, the PC appears in the controller within a minute. Press the refresh button if it does not.</p>
+      </div>
+    </section>
+
+    <section id="connect">
+      <p class="cap">Step 6</p>
+      <h3>Connect to a PC</h3>
+      <div class="card">
+        <div class="shot"><div class="bar"><img src="img/icon-controller.png" alt="">Agent-bridge</div><img src="img/controller-devices.png" alt="Devices page"></div>
+        <figcaption>Devices, as cards. A list view is available too.</figcaption>
+        <h4>Unattended access</h4>
+        <p>Select the PC and press <b>Connect (unattended access)</b>, or double-click it. RustDesk opens connected.</p>
+        <h4>Approval with a verification code</h4>
+        <ol>
+          <li>Select the PC and press <b>Generate verification code</b>. A six-digit code appears; it changes every minute.</li>
+          <li>Share the code with the employee by phone, they type it in their Agent-bridge window and press <b>Allow access</b>.</li>
+          <li>Press <b>Connect with verification code</b> within a minute.</li>
+        </ol>
+        <p>Right-click a PC for more: rename, add a note, add to favorites, phone connection details, <b>Update now</b> and <b>Reapply connection settings</b>.</p>
+        <div class="shot"><div class="bar"><img src="img/icon-controller.png" alt="">Agent-bridge</div><img src="img/controller-list.png" alt="Devices as a list"></div>
+      </div>
+    </section>
+
+    <section id="phone">
+      <p class="cap">Optional</p>
+      <h3>Connect from your phone</h3>
+      <div class="card">
+        <div class="grid2">
+          <div>
+            <ol>
+              <li>Install <b>Tailscale</b> on the phone and sign in with the same account as the administrator computer, then install <b>RustDesk</b>.</li>
+              <li>In the controller, open <b>Settings → Phone access → Manage devices</b>, select the phone and save. PCs accept it within two minutes.</li>
+              <li>Right-click a PC and choose <b>Phone connection details</b>. Enter the address and the password in RustDesk on the phone and let it remember the password.</li>
+            </ol>
+            <p>The list of authorized devices is signed by the controller, PCs ignore any list that is not.</p>
+          </div>
+          <div class="shot"><div class="bar"><img src="img/icon-controller.png" alt="">Agent-bridge</div><img src="img/controller-settings.png" alt="Settings page"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="updates">
+      <p class="cap">Maintenance</p>
+      <h3>Updates</h3>
+      <div class="card">
+        <ul>
+          <li><b>Host app:</b> build a new version and open the controller. While it runs, it publishes the host app it carries, signed with a key that never leaves the administrator computer. Every PC checks every two minutes, verifies the signature and installs it, never during an active session.</li>
+          <li><b>Update now</b> on a PC, or <b>Update all devices now</b>, installs right away, even during a session.</li>
+          <li><b>Reapply connection settings</b> restores the RustDesk settings and password on a PC if they were changed.</li>
+          <li><b>Tailscale and RustDesk</b> keep themselves up to date on Windows 10 and 11. On Windows 7 they stay on the last compatible release.</li>
+          <li>The employee can also press <b>Check for updates</b> in their window.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="employee">
+      <p class="cap">What employees see</p>
+      <h3>The employee window</h3>
+      <div class="card">
+        <p>The host app sits in the notification area next to the clock. With unattended access it stays there during sessions; with approval and a code it opens when a session starts. The employee can open it at any time.</p>
+        <div class="shots">
+          <figure style="margin:0"><div class="shot"><div class="bar"><img src="img/icon-host.png" alt="">Agent-bridge</div><img src="img/host-code.png" alt="Waiting for a verification code"></div><figcaption>Approval with a verification code</figcaption></figure>
+          <figure style="margin:0"><div class="shot"><div class="bar"><img src="img/icon-host.png" alt="">Agent-bridge</div><img src="img/host-session.png" alt="During a session"></div><figcaption>During a session, with End session</figcaption></figure>
+        </div>
+        <ul>
+          <li><b>End session</b> disconnects IT immediately.</li>
+          <li><b>Session log</b> lists every session with its time and source.</li>
+          <li><b>Change access method</b>: the employee can always make access stricter. Turning on unattended access requires an IT code.</li>
+          <li>The window is available in English and Arabic.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="security">
+      <p class="cap">Design</p>
+      <h3>Security model</h3>
+      <div class="card">
+        <table>
+          <tr><th>Layer</th><th>Protection</th></tr>
+          <tr><td>Network</td><td>Tailscale encrypts all traffic. The policy lets your devices reach PCs on the RustDesk port only and PCs reach the controller on the update port only. PCs cannot reach each other</td></tr>
+          <tr><td>RustDesk</td><td>Direct connections only, from the administrator computer and the devices it authorized (RustDesk whitelist). LAN discovery and remote settings changes are off</td></tr>
+          <tr><td>Passwords</td><td>Unattended access: derived from the organization secret and the PC name, never stored on the controller. Code mode: RustDesk holds a random password; a valid code opens it for 60 seconds. Three wrong codes lock entry for five minutes</td></tr>
+          <tr><td>Updates</td><td>RSA-3072 signatures checked on every PC. An unsigned or altered file is rejected</td></tr>
+          <tr><td>Secrets on PCs</td><td>Stored in <code>C:\ProgramData\AgentBridge</code>, readable by SYSTEM and Administrators only. The installer deletes the settings file from the package folder</td></tr>
+          <tr><td>Consent</td><td>The employee chooses the access method, sees every session and can end it at any time</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="troubleshooting">
+      <p class="cap">Help</p>
+      <h3>Troubleshooting</h3>
+      <div class="card">
+        <table>
+          <tr><th>Symptom</th><th>What to do</th></tr>
+          <tr><td>A PC shows Offline</td><td>It is turned off, asleep or without internet. Unattended PCs do not sleep while the app runs, but shutting down or closing a laptop lid still disconnects them</td></tr>
+          <tr><td>"Wrong password" in RustDesk</td><td>Right-click the PC and choose <b>Reapply connection settings</b>, wait two minutes and connect again</td></tr>
+          <tr><td>The employee sees "update server is not reachable"</td><td>The controller is closed, or the firewall step was skipped. Open the controller and press <b>Allow through the firewall</b></td></tr>
+          <tr><td>Setup stops at the network step</td><td>The auth key expired or is not reusable. Create a new key and use <b>Update network key</b>, then build a new package</td></tr>
+          <tr><td>Windows 7 asks for a restart</td><td>Restart the PC and run <code>AgentBridgeHost.exe</code> again</td></tr>
+          <tr><td>Remove from a PC</td><td>Run <code>AgentBridgeHost.exe --uninstall</code> as administrator. Remove the device from the Tailscale admin console too</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      <span>Agent-bridge · MIT License · Not affiliated with Tailscale or RustDesk</span>
+      <span>Made by <b>MWM</b></span>
+    </footer>
+  </main>
+</div>
+</body>
+</html>

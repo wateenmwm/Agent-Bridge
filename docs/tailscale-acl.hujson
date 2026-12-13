@@ -1,0 +1,23 @@
+// Agent-bridge — Tailscale access rules (Admin console → Access controls → JSON editor).
+// Replaces the default "everyone can reach everything" rule:
+//   - your own devices (your laptop) can reach the PCs tagged tag:agent-host on the RustDesk port only;
+//   - tagged PCs can reach your devices on the update port only (47110), to fetch signed host updates;
+//   - tagged PCs can't reach each other or anything else.
+{
+  "tagOwners": {
+    "tag:agent-host": ["autogroup:admin"],
+  },
+  "grants": [
+    {
+      "src": ["autogroup:member"],
+      "dst": ["tag:agent-host"],
+      "ip":  ["tcp:21118", "icmp:*"],
+    },
+    {
+      "src": ["tag:agent-host"],
+      "dst": ["autogroup:member"],
+      "ip":  ["tcp:47110"],
+    },
+  ],
+  "ssh": [],
+}
